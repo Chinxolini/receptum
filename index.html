@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receptum</title>
+<meta name="description" content="Escrow deadlines and a named arbitrator for Trustless Work on Stellar testnet.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%233a3f9e' stroke-width='3'/><path d='M16 8v9l6 4' fill='none' stroke='%233a3f9e' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Zilla+Slab:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="marca">Receptum</p>
+  <button id="idioma" type="button" class="enlace"></button>
+</header>
+<p class="aviso" data-t="aviso"></p>
+<main>
+  <section id="escena" aria-live="polite"></section>
+  <aside aria-labelledby="t-exp">
+    <h2 id="t-exp" data-t="expediente"></h2>
+    <p class="suave" data-t="expedienteSub"></p>
+    <ol id="expediente"></ol>
+  </aside>
+</main>
+<section class="notas">
+  <div><h2 data-t="reglasT"></h2><ul id="reglas"></ul></div>
+  <div><h2 data-t="piezasT"></h2><ul id="piezas"></ul></div>
+  <div><h2 data-t="limitesT"></h2><ul id="limites"></ul></div>
+</section>
+<section class="notas evidencia">
+  <div><h2 data-t="evidenciaT"></h2><p class="suave" data-t="evidenciaSub"></p><div id="evidencia"></div></div>
+</section>
+<script src="vendor/stellar-sdk.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

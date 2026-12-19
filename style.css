@@ -1,0 +1,59 @@
+/* Dos columnas: a la izquierda quién actúa ahora; a la derecha el expediente foliado con cada transacción. */
+:root {
+  --fondo: #eef1f4; --hoja: #ffffff; --tinta: #17202b; --suave: #566271; --linea: #c9d1da;
+  --timbre: #3a3f9e; --timbre-texto: #ffffff; --ok: #22694a; --espera: #8a5a00;
+  --titulo: "Zilla Slab", Rockwell, Georgia, serif; --texto: "Libre Franklin", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12171d; --hoja: #1b222b; --tinta: #e6ebf0; --suave: #a3afbc; --linea: #36414e;
+    --timbre: #a9aef5; --timbre-texto: #12171d; --ok: #7fcba6; --espera: #e2b45c; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 1rem/1.55 var(--texto); }
+header, .aviso, main, .notas { max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
+header { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem .5rem; }
+.marca { font: 600 1.5rem/1 var(--titulo); color: var(--timbre); }
+h1, h2 { font-family: var(--titulo); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.4rem); font-weight: 600; }
+h2 { font-size: 1.25rem; }
+p { margin: 0; max-width: 62ch; }
+.suave, .aviso { color: var(--suave); font-size: .9rem; }
+.aviso { padding-bottom: 1rem; max-width: 70rem; }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+#escena { background: var(--hoja); border: 1px solid var(--linea); border-top: 4px solid var(--timbre); padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1.1rem; min-height: 25rem; align-content: start; }
+.rol { color: var(--timbre); font-weight: 600; }
+button { font: 600 1rem/1.2 var(--texto); min-height: 2.9rem; padding: .7rem 1.2rem; border: 1px solid var(--timbre); background: transparent; color: var(--timbre); cursor: pointer; }
+button.principal { background: var(--timbre); color: var(--timbre-texto); }
+button:disabled { opacity: .5; cursor: progress; }
+button.enlace { border: 0; padding: .5rem; min-height: 0; text-decoration: underline; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--espera); outline-offset: 2px; }
+.botones { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+label { font-weight: 600; display: grid; gap: .4rem; }
+textarea { font: 400 1rem/1.5 var(--texto); width: 100%; padding: .7rem; color: inherit; background: var(--fondo); border: 1px solid var(--linea); resize: vertical; }
+input[type=range] { width: 100%; accent-color: var(--timbre); }
+.reloj { font: 600 clamp(3rem, 9vw, 4.75rem)/1 var(--titulo); font-variant-numeric: tabular-nums; }
+progress { width: 100%; height: .5rem; accent-color: var(--timbre); }
+.monto { font: 600 1.4rem/1.3 var(--titulo); font-variant-numeric: tabular-nums; }
+.caja { border-left: 3px solid var(--linea); padding-left: .9rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.rechazo { border-color: var(--espera); }
+.bien { border-color: var(--ok); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+td { border-top: 1px solid var(--linea); padding: .5rem 0; }
+td:last-child { text-align: right; font-weight: 600; }
+aside { display: grid; gap: .6rem; }
+#expediente { list-style: none; padding: 0; margin: 0; max-height: 32rem; overflow-y: auto; }
+#expediente li { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .5rem; border-top: 1px solid var(--linea); padding: .5rem 0; font-size: .92rem; }
+#expediente .foja { font: 500 .95rem/1.6 var(--titulo); color: var(--suave); font-variant-numeric: tabular-nums; }
+#expediente .no { color: var(--espera); }
+a { color: var(--timbre); text-underline-offset: .2em; }
+.notas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; padding-block: 2.5rem 0; }
+.notas ul { padding-left: 1.1rem; margin: .6rem 0 0; display: grid; gap: .5rem; font-size: .95rem; }
+.evidencia { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; }
+.evidencia details { border-top: 1px solid var(--linea); padding: .7rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 52rem) {
+  main, .notas { grid-template-columns: minmax(0, 1fr); }
+  #escena { min-height: 0; }
+}

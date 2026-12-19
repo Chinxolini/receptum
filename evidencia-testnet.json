@@ -1,0 +1,381 @@
+{
+  "silencio": {
+    "fecha": "2026-12-17T11:36:21.493Z",
+    "contratos": {
+      "arbitro": "CAXMFE4LN6YPZCZBKJPWN4RCO7BTF27PGFY2LYOVJLA5I2ZHVJGY6HCC",
+      "mandatario": "CBCLNRTNY5DULWQ2MN2AYXF24RWZEWDA3XVDR7CBG2Z4MKOSPAFKDSSC",
+      "escrow_tw": "CAY5YDQ4FPQBPU5WWJJHG4ZB5Y6CLX3JYEDQCIT5XKJQY7FHM6JPYMYE"
+    },
+    "cuentas": {
+      "deployer": "GCTBEPGBSBDKFUO5NVRSIIVE6ODNSQTYH76VSTKW4LFQTS5HXO2IKQTY",
+      "cliente": "GAJHNDJZTEUY7ADL4VQGXSE32H7PDNBKRZAM6BZ7LCJK7PTO4RKZY3FW",
+      "proveedor": "GAIVMQYIYNK442ZRSJWJSRGORCMWPBTX5KMMI7AMSCKX35WBF6SFDFOH",
+      "arbitro": "GB7WPNXUTOI3J7IHEDLX5OFTLE33X773YSVYUTTHSTZ6AYSY5EJ67HXV",
+      "sustituto": "GBFFJFKNKHUHFASH4I7BRIFRL5HKCKO6S7FVTCD5IS6KWXT2F5CBHXDZ",
+      "twfee": "GDUQDRKZL5ZLIID73SLL2OLYNWMVHGMRLNBL5XQUP3GKPDRUGARTSY6L"
+    },
+    "final": {
+      "estado": "Pagado",
+      "acreditado_xlm": {
+        "cliente": 0,
+        "proveedor": 99.7,
+        "arbitro": 0
+      },
+      "queda_en_escrow": 0,
+      "queda_en_arbitro": 0
+    },
+    "pasos": [
+      {
+        "paso": "Subir Mandatario",
+        "firma": "deployer",
+        "tx": null
+      },
+      {
+        "paso": "Subir Árbitro",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/d44d18892d39081f4cfb90e2d71738478ac34eb3eca9f4dba4d9280819a4aa20"
+      },
+      {
+        "paso": "Desplegar escrow de Trustless Work",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/923414732717712bd2c35cd96510c62196d2034ad99c8b74e42cbc9e051813c5"
+      },
+      {
+        "paso": "Desplegar Árbitro",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/e0a8c5efd27d6a00869ab6c42bb04cadef8585820a947739a6680d74edc56bbc"
+      },
+      {
+        "paso": "Inicializar escrow",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/3e873230efac89ea90b17e76656c0ffa24c272f3b0a9262beb6058fe76f39e20"
+      },
+      {
+        "paso": "El árbitro acepta el cargo",
+        "firma": "arbitro",
+        "tx": "https://stellar.expert/explorer/testnet/tx/0d0447ad35e7a2d32342e6f8d39e9f045730c18bc03c83e42a5530a7f04c6b5c"
+      },
+      {
+        "paso": "El sustituto acepta el cargo",
+        "firma": "sustituto",
+        "tx": "https://stellar.expert/explorer/testnet/tx/02efd2760830c1740e2052fa457c1f9ce79367c33e90ab5e4079e9577992fbb7"
+      },
+      {
+        "paso": "El cliente deposita medio honorario",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/65f50fbb6ec2d76e2148af3f029426216e5713c5bed4f8bcd860de1129a4e0be"
+      },
+      {
+        "paso": "El proveedor deposita medio honorario",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/3e7a17beae5295cdeb15b0b2a87c4a242be341ec94769cf9c61040c7ca744c99"
+      },
+      {
+        "paso": "El cliente deposita el pago",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/28cba9797509697f49431a2164616e4aebf35c116b57b3a7990cea27b98f2cf4"
+      },
+      {
+        "paso": "Activar",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/81d2f7d60c81e4fd7b1976ff5b129720bdc772e91e751e03041a53d3438acf9c"
+      },
+      {
+        "paso": "El proveedor entrega y se abre la revisión",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/d7d77523308b0c632133831c8520917ee7bd350d8c4bf136c014d2c52d71fbed"
+      },
+      {
+        "paso": "Cobrar antes de que venza la revisión",
+        "firma": "proveedor",
+        "rechazado": "error 1"
+      },
+      {
+        "paso": "El proveedor revela la llave",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/77692c0dfcd4a12c41db8992afe334c4cc9cd0e7269f127e058cc2f83ac4dedc"
+      },
+      {
+        "paso": "Se libera el pago por silencio",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/9ab33b228f5dfebae21c33b381860fc074e4875fc02b55d883cb413ea577e506"
+      },
+      {
+        "paso": "Retira proveedor",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/47fbc182b609a5d24d417766727d9dc10bd51d1378ddddf077d8048ff3cd4210"
+      },
+      {
+        "paso": "El cliente recupera su medio honorario",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/14989ee155c954b58873a44b93563e9b132b0aa2070f741612a70edabe51650b"
+      },
+      {
+        "paso": "El proveedor recupera su medio honorario",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/b710db74e8e183a68aa598a7dd10a9bd6a360b76ee94c0895565a4bbe71710ce"
+      }
+    ]
+  },
+  "laudo": {
+    "fecha": "2026-12-17T11:39:16.717Z",
+    "contratos": {
+      "arbitro": "CAG6MJWOLIQRSQVBRKDT42S3R7PY57GTJAH4GTD3MFK2LUITZ2UIVDPF",
+      "mandatario": "CC4E7ND2UWLQ6XGXCN23SLDSBPRZFUT6FAWOOAT4YC232HTAZNAU5F2Y",
+      "escrow_tw": "CBCNLUX325DJT4LJ3OQJDZFOH5O6PXXEN23DDKMJXYBW2CEC2I3VZPCL"
+    },
+    "cuentas": {
+      "deployer": "GCTBEPGBSBDKFUO5NVRSIIVE6ODNSQTYH76VSTKW4LFQTS5HXO2IKQTY",
+      "cliente": "GAJHNDJZTEUY7ADL4VQGXSE32H7PDNBKRZAM6BZ7LCJK7PTO4RKZY3FW",
+      "proveedor": "GAIVMQYIYNK442ZRSJWJSRGORCMWPBTX5KMMI7AMSCKX35WBF6SFDFOH",
+      "arbitro": "GB7WPNXUTOI3J7IHEDLX5OFTLE33X773YSVYUTTHSTZ6AYSY5EJ67HXV",
+      "sustituto": "GBFFJFKNKHUHFASH4I7BRIFRL5HKCKO6S7FVTCD5IS6KWXT2F5CBHXDZ",
+      "twfee": "GDUQDRKZL5ZLIID73SLL2OLYNWMVHGMRLNBL5XQUP3GKPDRUGARTSY6L"
+    },
+    "final": {
+      "estado": "Pagado",
+      "acreditado_xlm": {
+        "cliente": 29.91,
+        "proveedor": 69.79,
+        "arbitro": 10
+      },
+      "queda_en_escrow": 0,
+      "queda_en_arbitro": 0
+    },
+    "pasos": [
+      {
+        "paso": "Subir Mandatario",
+        "firma": "deployer",
+        "tx": null
+      },
+      {
+        "paso": "Subir Árbitro",
+        "firma": "deployer",
+        "tx": null
+      },
+      {
+        "paso": "Desplegar escrow de Trustless Work",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/9104c52c08e62c23289022aa35a1a45b9ff8c57351568816ad9a0c3ba5bc9300"
+      },
+      {
+        "paso": "Desplegar Árbitro",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/9883c37472f909844f40d6a9408f677aa861246a5ddd34e9c2859f9a3a7975b2"
+      },
+      {
+        "paso": "Inicializar escrow",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/e0ddfb20080575132fffddd4b36320c5e790736513a37677220a7036f22bea7d"
+      },
+      {
+        "paso": "El árbitro acepta el cargo",
+        "firma": "arbitro",
+        "tx": "https://stellar.expert/explorer/testnet/tx/36bfbcaac211a5d9d413220fac2cc62f080c6a5579ff205956ac625b01292f3e"
+      },
+      {
+        "paso": "El sustituto acepta el cargo",
+        "firma": "sustituto",
+        "tx": "https://stellar.expert/explorer/testnet/tx/9e296a6bbdb55713a6824e98948f0a711a632d98fdb60f8c0123521c6f8b209c"
+      },
+      {
+        "paso": "El cliente deposita medio honorario",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/5d268a797c6b94efa8d223145185963653be2184c405f54e2593001800cd5b8f"
+      },
+      {
+        "paso": "El proveedor deposita medio honorario",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/af632e7c7b2bf1d03ffbab51e6cc7e6d53feef4709d339db99f104b0048f9cf2"
+      },
+      {
+        "paso": "El cliente deposita el pago",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/afd50458c43d3756130a198293a1743b863f0f33be87741e933f2def04b3287a"
+      },
+      {
+        "paso": "Activar",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/b2874637aa06a80a1b756f18898f4572b08286c5b1c2b8dd0cd7273232fc1b06"
+      },
+      {
+        "paso": "El proveedor entrega y se abre la revisión",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/da84784fa0378a4e605a6fc98648f1c731b5d98ef208a5c6f9a3bba778273d03"
+      },
+      {
+        "paso": "El cliente objeta",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/f04748207794f0ded7a612c34382720e27e9c700bb4ca91ef4d5c28499d605b1"
+      },
+      {
+        "paso": "Pagar sin laudo",
+        "firma": "proveedor",
+        "rechazado": "error 1"
+      },
+      {
+        "paso": "El proveedor intenta fallar a su favor",
+        "firma": "proveedor",
+        "rechazado": "error 4"
+      },
+      {
+        "paso": "El árbitro falla 30/70 y registra el hash del laudo",
+        "firma": "arbitro",
+        "tx": "https://stellar.expert/explorer/testnet/tx/6b66e5594c05b973fb6c67058f7701932f71173e6beacac55c3327b38fbc7a7f"
+      },
+      {
+        "paso": "El proveedor revela la llave",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/a72091cc2af6c7588058fa67dd0262d5872da6cdcff389fbceb243829c1d615b"
+      },
+      {
+        "paso": "Pagar antes de la espera del laudo",
+        "firma": "proveedor",
+        "rechazado": "error 3"
+      },
+      {
+        "paso": "El cliente desiste de impugnar",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/85f0e931f358f9349fdcbf6f76f8827453b928fde0e7e44c5bb7d1aca5c521ed"
+      },
+      {
+        "paso": "El proveedor desiste de impugnar",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/7e52bc4fc576a6fc423ef1a16444af934b55a147083aeb719aeb61aa8bbc7ce9"
+      },
+      {
+        "paso": "Se ejecuta el reparto",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/0bd73942fed58da02196813df1d7587d3a1bbe34a73442fdbedda12e02831644"
+      },
+      {
+        "paso": "Retira cliente",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/88c66a4aae06d7f8d8c43a96ee049a07312160ae03153d133d4b17f3d1f9087a"
+      },
+      {
+        "paso": "Retira proveedor",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/954202cc0c15ca617c0490b677e49d9f5657f47a777a3c46e2bff9dca8446d6c"
+      },
+      {
+        "paso": "Retira arbitro",
+        "firma": "arbitro",
+        "tx": "https://stellar.expert/explorer/testnet/tx/bb86cc94daf444606a4417096c2d9ec8bad427fb2273d326cd060bdd5cd1d96c"
+      }
+    ]
+  },
+  "reembolso": {
+    "fecha": "2026-12-17T11:41:58.185Z",
+    "contratos": {
+      "arbitro": "CACEB3JH36MP3YWTO67RCLZAQB7WVQ2OPBN4EO6F53KLPUZAVMENHFFZ",
+      "mandatario": "CB3IODHG4AQBSOS4JO7HP6GCGRJJTNHAX7VFI7BHAHHV23LSV6WHPMG2",
+      "escrow_tw": "CASTFQYCSEGT5MVIYCFSZBTMZMSR35SIFPZCMXIFYGBUFOVANM62KIXH"
+    },
+    "cuentas": {
+      "deployer": "GCTBEPGBSBDKFUO5NVRSIIVE6ODNSQTYH76VSTKW4LFQTS5HXO2IKQTY",
+      "cliente": "GAJHNDJZTEUY7ADL4VQGXSE32H7PDNBKRZAM6BZ7LCJK7PTO4RKZY3FW",
+      "proveedor": "GAIVMQYIYNK442ZRSJWJSRGORCMWPBTX5KMMI7AMSCKX35WBF6SFDFOH",
+      "arbitro": "GB7WPNXUTOI3J7IHEDLX5OFTLE33X773YSVYUTTHSTZ6AYSY5EJ67HXV",
+      "sustituto": "GBFFJFKNKHUHFASH4I7BRIFRL5HKCKO6S7FVTCD5IS6KWXT2F5CBHXDZ",
+      "twfee": "GDUQDRKZL5ZLIID73SLL2OLYNWMVHGMRLNBL5XQUP3GKPDRUGARTSY6L"
+    },
+    "final": {
+      "estado": "Reembolsado",
+      "acreditado_xlm": {
+        "cliente": 99.7,
+        "proveedor": 0,
+        "arbitro": 0
+      },
+      "queda_en_escrow": 0,
+      "queda_en_arbitro": 0
+    },
+    "pasos": [
+      {
+        "paso": "Subir Mandatario",
+        "firma": "deployer",
+        "tx": null
+      },
+      {
+        "paso": "Subir Árbitro",
+        "firma": "deployer",
+        "tx": null
+      },
+      {
+        "paso": "Desplegar escrow de Trustless Work",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/a10e0f3d9afac0d94aa100020cb8b3f83213830bd78ca1eba6cc3103b2cb0d25"
+      },
+      {
+        "paso": "Desplegar Árbitro",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/23b72cf1bfecebb401fdd95dbe9bcffc8034a58a5c55ee2c0fcc869edb537577"
+      },
+      {
+        "paso": "Inicializar escrow",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/9f0891b83d237f4db107475cb8fe178bd226d57373024e660e067c58cf3301d3"
+      },
+      {
+        "paso": "El árbitro acepta el cargo",
+        "firma": "arbitro",
+        "tx": "https://stellar.expert/explorer/testnet/tx/de5b08f00bc4e79e90d28d960728398c0e6930c7c30e535fb95f835ff3364a2a"
+      },
+      {
+        "paso": "El sustituto acepta el cargo",
+        "firma": "sustituto",
+        "tx": "https://stellar.expert/explorer/testnet/tx/afcedf167c1e9855ee20782173faa8e05440227d7c56fa0882d621331e4c553e"
+      },
+      {
+        "paso": "El cliente deposita medio honorario",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/e84c0e9b106525ab40ab2f04801b0971aa6d5cb656340da878b7f4114faa762d"
+      },
+      {
+        "paso": "El proveedor deposita medio honorario",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/825607037507a25ac7538968102c19d6639b5fba347acaf5849ddae7185a0c4e"
+      },
+      {
+        "paso": "El cliente deposita el pago",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/0723f9ef0a95bb785b51c99f934db297d29cebbaf3431a2465e898e6be3ea483"
+      },
+      {
+        "paso": "Activar",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/2845c8ec4300df28cd44deffbffc78a3f715e2ee9f59d12635126e3dd6f2c5d4"
+      },
+      {
+        "paso": "Pedir la devolución antes del plazo",
+        "firma": "cliente",
+        "rechazado": "error 3"
+      },
+      {
+        "paso": "El proveedor entrega fuera de plazo",
+        "firma": "proveedor",
+        "rechazado": "error 2"
+      },
+      {
+        "paso": "Se devuelve el dinero al cliente",
+        "firma": "deployer",
+        "tx": "https://stellar.expert/explorer/testnet/tx/c0d6efb315ab483fe46df942b306458797594942a4a29f3a88599cda1b291e62"
+      },
+      {
+        "paso": "Retira cliente",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/58be9f3a5b32aac111d054b6b2651b178ff16b267a0ca03c4bb90c4f47421750"
+      },
+      {
+        "paso": "El cliente recupera su medio honorario",
+        "firma": "cliente",
+        "tx": "https://stellar.expert/explorer/testnet/tx/ba9316a8095260186412d84139a9dd969f5bd0f2a45e5981987be16e97223bdb"
+      },
+      {
+        "paso": "El proveedor recupera su medio honorario",
+        "firma": "proveedor",
+        "tx": "https://stellar.expert/explorer/testnet/tx/6e9b2a79fe15b9d08f2d4bd686e332479b97446f3b2c1d1d81b54cf8823c5255"
+      }
+    ]
+  }
+}

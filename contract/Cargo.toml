@@ -1,0 +1,29 @@
+[package]
+name = "arbitro"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = "29.0.1"
+
+[features]
+# Compila el contrato Mandatario en vez del Árbitro: stellar contract build --features mandatario
+mandatario = []
+# Solo testnet: permite plazos desde 60 s (el mínimo normal es 1 h).
+demo = []
+
+[dev-dependencies]
+soroban-sdk = { version = "29.0.1", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+panic = "abort"
+codegen-units = 1
+lto = true

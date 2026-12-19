@@ -5,40 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Receptum</title>
 <meta name="description" content="Buy and sell between strangers with deadlines and a named arbitrator, on Trustless Work escrow. Stellar testnet prototype.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='%23b23a22'><circle cx='16' cy='5' r='2.6'/><circle cx='5' cy='12' r='2.6'/><circle cx='27' cy='12' r='2.6'/><circle cx='16' cy='14' r='2.6'/><circle cx='16' cy='22' r='2.6'/><circle cx='10' cy='28' r='2.6'/><circle cx='22' cy='28' r='2.6'/></g></svg>">
+<meta name="theme-color" content="#e9ece1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2311261f'/><g fill='%23f7f8f1'><circle cx='10' cy='21' r='5.2' fill='none' stroke='%23f7f8f1' stroke-width='2' stroke-dasharray='1.2 2'/><circle cx='22' cy='21' r='5.2' fill='none' stroke='%23f7f8f1' stroke-width='2' stroke-dasharray='1.2 2'/></g><circle cx='21' cy='9' r='3.6' fill='%23ff9bb0'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Hanken+Grotesk:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="ancho barra">
-  <p class="marca">Receptum</p>
+  <p class="marca"><svg viewBox="0 0 30 14" aria-hidden="true"><circle cx="5" cy="9" r="4" class="rueda"/><circle cx="17" cy="9" r="4" class="rueda"/><circle cx="26" cy="4" r="3" class="sol"/></svg>Receptum</p>
   <button id="idioma" type="button" class="enlace"></button>
 </header>
-<section class="ancho portada">
-  <div>
-    <p class="kicker" data-t="kicker"></p>
-    <h1 data-t="heroT"></h1>
-    <p class="bajada" data-t="heroSub"></p>
+<div class="ancho friso"><canvas id="grabado" aria-hidden="true"></canvas></div>
+<main class="ancho mesa">
+  <div class="col">
+    <div class="intro">
+      <p class="kicker" data-t="kicker"></p>
+      <h1 data-t="heroT"></h1>
+      <p class="bajada" data-t="heroSub"></p>
+    </div>
     <ul id="hero" class="tres"></ul>
   </div>
-  <canvas id="grabado" aria-hidden="true"></canvas>
-</section>
-<main class="ancho">
-  <section id="escena" class="hoja" aria-live="polite"></section>
-  <aside class="hoja" aria-labelledby="t-exp">
-    <h2 id="t-exp" data-t="expediente"></h2>
-    <p class="suave" data-t="expedienteSub"></p>
-    <ol id="expediente"></ol>
-  </aside>
+  <div class="col">
+    <section id="escena" class="hoja" aria-live="polite"></section>
+    <aside class="registro" aria-labelledby="t-exp">
+      <h2 id="t-exp" data-t="expediente"></h2>
+      <p class="suave" data-t="expedienteSub"></p>
+      <ol id="expediente"></ol>
+    </aside>
+  </div>
 </main>
-<p class="ancho aviso" data-t="aviso"></p>
+<div class="ancho aviso"><p data-t="aviso"></p></div>
+<canvas class="onda" aria-hidden="true"></canvas>
+<section class="ancho casos">
+  <h2 data-t="reglasT"></h2>
+  <ul id="reglas"></ul>
+</section>
 <section class="ancho notas">
-  <div><h2 data-t="reglasT"></h2><ul id="reglas"></ul></div>
   <div><h2 data-t="piezasT"></h2><ul id="piezas"></ul></div>
   <div><h2 data-t="limitesT"></h2><ul id="limites"></ul></div>
 </section>
+<canvas class="onda" aria-hidden="true"></canvas>
 <section class="ancho evidencia">
   <h2 data-t="evidenciaT"></h2><p class="suave" data-t="evidenciaSub"></p><div id="evidencia"></div>
 </section>

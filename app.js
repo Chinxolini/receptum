@@ -56,7 +56,11 @@ function reloj(fin, alVencer) {
   barra.setAttribute('aria-hidden', 'true');
   const tic = () => {
     const s = Math.max(0, Math.ceil(fin - Date.now() / 1000));
-    r.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const hora = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (r.dataset.hora !== hora) { // una casilla por cifra, para que el reloj no baile
+      r.dataset.hora = hora;
+      r.replaceChildren(...[...hora].map((c) => el('span', { textContent: c, className: c === ':' ? 'dp' : '' })));
+    }
     const idos = Math.min(30, Math.floor(Math.max(0, 60 - s) / 2));
     [...barra.children].forEach((d, i) => d.classList.toggle('ido', i < idos));
     if (s === 0) {
@@ -234,7 +238,7 @@ function inicio() {
   const b2 = boton(t.empezarSin, () => crear(true), false);
   b.disabled = b2.disabled = precio === undefined;
   escena(null, t.inicioT, p(t.inicio),
-    el('div', {}, p(t.encargo, 'rol'), p(`$${num(PESOS, 0)} CLP ≈ ${num(monto)} XLM`, 'monto'), p(tasa, 'suave')), botones(b, b2));
+    el('div', { className: 'precio' }, p(t.encargo, 'rol'), p(`$${num(PESOS, 0)} CLP ≈ ${num(monto)} XLM`, 'monto'), p(tasa, 'suave')), botones(b, b2));
 }
 function crear(sinEntrega) {
   vuelta++;

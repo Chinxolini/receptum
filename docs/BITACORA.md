@@ -57,6 +57,8 @@ explorador.
 | 19-12-2026 | URL pública | El vendedor no entrega | Rechazo (error 3); luego 410,79 XLM de vuelta |
 | 19-12-2026 | URL pública, diseño nuevo | El comprador confirma que recibió | 412,38 XLM al vendedor |
 | 19-12-2026 | URL pública, diseño nuevo | El vendedor no entrega | Rechazo (error 3); luego 412,38 XLM de vuelta |
+| 19-12-2026 | URL pública, lámina del puente | El comprador confirma que recibió | 414,69 XLM al vendedor; la moneda termina en la orilla del vendedor |
+| 19-12-2026 | URL pública, lámina del puente | El vendedor no entrega | Rechazo (error 3); luego 414,69 XLM de vuelta; la moneda vuelve a la orilla del comprador |
 
 Los montos varían porque el tipo de cambio se lee en cada venta. La diferencia con el depósito es el 0,3 % que
 descuenta el contrato de Trustless Work.
@@ -72,6 +74,7 @@ descuenta el contrato de Trustless Work.
 | 19-12-2026 | La página muestra solo los casos sin disputa | Son los más comunes. El caso "el vendedor dice que entregó y el comprador dice que no recibió" requiere árbitro, fianza del vendedor y decidir quién paga; queda para la próxima etapa |
 | 19-12-2026 | Receptum no cobra mientras nadie reclama | La idea es cobrar solo cuando interviene un árbitro. Hoy el contrato exige comisión de plataforma cero |
 | 19-12-2026 | Rediseño visual encargado a dos agentes sin contexto previo: uno diseña, otro critica y mide | El primer diseño no convencía; el segundo agente midió contraste (mínimo 5,96:1 en claro y 7,74:1 en oscuro) y tiempo de dibujo (hasta 19 ms) |
+| 19-12-2026 | Tercera estética, hecha siguiendo guías públicas de diseño: `frontend-design` (Anthropic), Web Interface Guidelines (Vercel) e Impeccable como lectura | La anterior usaba vicios que esas guías rechazan (rótulo sobre el titular, sombras duras, tarjetas iguales) y en celular el botón principal quedaba fuera del primer pantallazo. Ahora termina a 762 px de 812 |
 | 19-12-2026 | Se retiraron del repositorio las instantáneas de prueba | Incluían el contrato compilado de Trustless Work, que no tiene licencia |
 
 ## Lo que la investigación dejó claro

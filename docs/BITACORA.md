@@ -55,6 +55,8 @@ explorador.
 | 19-12-2026 | local, 375 px, inglés | Reclamo, intento de cobrar sin fallo, fallo 30/70 | El contrato rechaza el cobro; 288,24 al vendedor, 123,53 al comprador, 10 al árbitro |
 | 19-12-2026 | URL pública | El comprador calla | 410,79 XLM al vendedor |
 | 19-12-2026 | URL pública | El vendedor no entrega | Rechazo (error 3); luego 410,79 XLM de vuelta |
+| 19-12-2026 | URL pública, diseño nuevo | El comprador confirma que recibió | 412,38 XLM al vendedor |
+| 19-12-2026 | URL pública, diseño nuevo | El vendedor no entrega | Rechazo (error 3); luego 412,38 XLM de vuelta |
 
 Los montos varían porque el tipo de cambio se lee en cada venta. La diferencia con el depósito es el 0,3 % que
 descuenta el contrato de Trustless Work.
@@ -69,6 +71,7 @@ descuenta el contrato de Trustless Work.
 | 19-12-2026 | Se agrega la confirmación del comprador en la página | En una venta en persona lo normal es confirmar en el momento; el contrato ya lo permitía (`approve_early`) |
 | 19-12-2026 | La página muestra solo los casos sin disputa | Son los más comunes. El caso "el vendedor dice que entregó y el comprador dice que no recibió" requiere árbitro, fianza del vendedor y decidir quién paga; queda para la próxima etapa |
 | 19-12-2026 | Receptum no cobra mientras nadie reclama | La idea es cobrar solo cuando interviene un árbitro. Hoy el contrato exige comisión de plataforma cero |
+| 19-12-2026 | Rediseño visual encargado a dos agentes sin contexto previo: uno diseña, otro critica y mide | El primer diseño no convencía; el segundo agente midió contraste (mínimo 5,96:1 en claro y 7,74:1 en oscuro) y tiempo de dibujo (hasta 19 ms) |
 | 19-12-2026 | Se retiraron del repositorio las instantáneas de prueba | Incluían el contrato compilado de Trustless Work, que no tiene licencia |
 
 ## Lo que la investigación dejó claro

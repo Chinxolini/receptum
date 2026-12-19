@@ -1,5 +1,6 @@
 import { Caso, XLM, precioXlmClp, toHex } from './chain.js';
 import { T } from './textos.js';
+import { estampar } from './stipple.js';
 
 const PESOS = 50_000;
 const RESPALDO = 117.18; // Reflector, 17-12-2026
@@ -15,6 +16,8 @@ let datos = {}; // lo que debe sobrevivir a una recarga
 let vista = inicio;
 let ticker;
 let vuelta = 0; // invalida los avances de un caso abandonado
+let etapa = 0; // 1 depósito, 2 entrega, 3 plazo para reclamar, 4 pago
+const ETAPA = { Creado: 1, Fondeado: 2, Pagado: 4, Reembolsado: 4 };
 
 const num = (n, d = 2) => n.toLocaleString(idioma === 'es' ? 'es-CL' : 'en-US', { maximumFractionDigits: d });
 const xlm = (s) => Number(s) / Number(XLM);
@@ -31,24 +34,31 @@ const botones = (...b) => el('div', { className: 'botones' }, ...b);
 const enlace = (href, textContent) => el('a', { href, target: '_blank', rel: 'noopener', textContent });
 function escena(rol, titulo, ...resto) {
   clearInterval(ticker);
-  $('#escena').replaceChildren(...[rol && p(t.roles[rol], 'rol'), el('h1', { textContent: titulo }), ...resto].filter(Boolean));
+  const camino = el('ol', { className: 'camino' }, ...t.etapas.map((x, i) =>
+    el('li', { textContent: x, className: i + 1 < etapa ? 'hecha' : i + 1 === etapa ? 'actual' : '' })));
+  camino.children[etapa - 1]?.setAttribute('aria-current', 'step');
+  $('#escena').replaceChildren(...[camino, rol && p(t.roles[rol], 'rol'), el('h2', { className: 'titulo', textContent: titulo }), ...resto].filter(Boolean));
 }
+/** Tres puntos que laten mientras la red responde. */
+const espera = (texto) => el('p', { className: 'espera suave' }, texto, el('span', { className: 'puntos' }, el('i'), el('i'), el('i')));
 function mostrar(f) {
   vista = f;
   f();
 }
 /** `clave` recibe los textos vigentes, para que la escena siga al cambio de idioma. */
-const ocupado = (titulo, texto, rol) => mostrar(() => escena(rol, titulo(t), texto && p(texto(t)), el('progress'), p(t.trabajando, 'suave')));
+const ocupado = (titulo, texto, rol) => mostrar(() => escena(rol, titulo(t), texto && p(texto(t)), espera(t.trabajando)));
 const ocupadoPaso = (paso, rol) => ocupado((x) => x.pasos[paso], null, rol);
 
 function reloj(fin, alVencer) {
   const r = el('p', { className: 'reloj' });
   r.setAttribute('aria-live', 'off');
-  const barra = el('progress', { max: 60 });
+  const barra = el('div', { className: 'cuenta' }, ...Array.from({ length: 30 }, () => el('i')));
+  barra.setAttribute('aria-hidden', 'true');
   const tic = () => {
     const s = Math.max(0, Math.ceil(fin - Date.now() / 1000));
     r.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    barra.value = Math.max(0, 60 - s);
+    const idos = Math.min(30, Math.floor(Math.max(0, 60 - s) / 2));
+    [...barra.children].forEach((d, i) => d.classList.toggle('ido', i < idos));
     if (s === 0) {
       clearInterval(ticker);
       alVencer();
@@ -113,6 +123,7 @@ async function avanzar() {
   const yo = vuelta;
   const s = await caso.estado();
   if (yo !== vuelta) return;
+  etapa = ETAPA[s.nombre] ?? 3;
   const seguir = async (accion) => {
     await accion();
     if (yo === vuelta) await avanzar();
@@ -144,10 +155,16 @@ async function avanzar() {
     case 'EnRevision': {
       const reclamar = () => intentar(() => {
         ocupadoPaso('objeta', 'cliente');
-        return seguir(() => caso.objetar('Falta un anexo'));
+        return seguir(() => caso.objetar(t.motivo));
+      });
+      const aprobar = () => intentar(() => {
+        datos.aprobo = true;
+        guardar();
+        ocupadoPaso('aprueba', 'cliente');
+        return seguir(() => caso.aprobar());
       });
       return mostrar(() => escena('cliente', t.revisionT, reloj(s.plazo, alVencer),
-        p(t.avisoRolSimulado, 'rol'), p(t.avisoCliente(horaLocal(s.plazo)), 'caja'), p(t.revision), botones(boton(t.reclamar, reclamar, false))));
+        p(t.avisoRolSimulado, 'rol'), p(t.avisoCliente(horaLocal(s.plazo)), 'caja'), p(t.revision), botones(boton(t.aprobar, aprobar), boton(t.reclamar, reclamar, false))));
     }
     case 'LlaveRequerida':
       ocupadoPaso('revela', 'proveedor');
@@ -216,24 +233,26 @@ function inicio() {
   const monto = PESOS / clpPorXlm();
   const hora = precio && new Date(precio.hora * 1000).toLocaleString(idioma === 'es' ? 'es-CL' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
   const tasa = precio === undefined ? t.cargando : precio ? t.tasa(num(clpPorXlm()), hora) : t.tasaVieja(num(RESPALDO));
+  etapa = 0;
   const b = boton(t.empezar, () => crear(false));
   const b2 = boton(t.empezarSin, () => crear(true), false);
   b.disabled = b2.disabled = precio === undefined;
   escena(null, t.inicioT, p(t.inicio),
-    el('div', {}, p(`${t.encargo} $${num(PESOS, 0)} CLP ≈ ${num(monto)} XLM`, 'monto'), p(tasa, 'suave')), botones(b, b2));
+    el('div', {}, p(t.encargo, 'rol'), p(`$${num(PESOS, 0)} CLP ≈ ${num(monto)} XLM`, 'monto'), p(tasa, 'suave')), botones(b, b2));
 }
 function crear(sinEntrega) {
   vuelta++;
   const monto = BigInt(Math.round((PESOS / clpPorXlm()) * Number(XLM)));
   const fecha = precio ? new Date(precio.hora * 1000).toISOString() : 'precio guardado el 2026-12-17';
-  const texto = `Encargo de prueba: un informe. Precio: ${PESOS} CLP. Tipo de cambio Reflector: 1 XLM = ${clpPorXlm()} CLP, ${fecha}. Plazo de entrega: ${sinEntrega ? '1 minuto' : '1 hora'}; si no hay entrega, el dinero puede volver al cliente. La entrega inicia el plazo de 1 minuto para reclamar, aunque el cliente no confirme que recibió. Si no reclama dentro del plazo, el pago avanza. Simulación sin efecto jurídico.`;
+  const texto = `Venta de prueba: una bicicleta usada, aro 26. Precio: ${PESOS} CLP. Tipo de cambio Reflector: 1 XLM = ${clpPorXlm()} CLP, ${fecha}. Plazo de entrega: ${sinEntrega ? '1 minuto' : '1 hora'}; si no hay entrega, el dinero puede volver al comprador. Cuando el vendedor marca la entrega empieza el plazo de 1 minuto para reclamar, aunque el comprador no confirme que recibió. Si no reclama dentro del plazo, el pago avanza. Simulación sin efecto jurídico.`;
   fojas = [];
   datos = { condiciones: texto, sinEntrega };
   caso = nuevoCaso(monto);
   pintarFojas();
+  etapa = 1;
   ocupado((x) => x.preparandoT, (x) => x.preparando);
   intentar(async () => {
-    await caso.preparar('Informe de prueba', texto, sinEntrega);
+    await caso.preparar('Bicicleta usada', texto, sinEntrega);
     guardar();
     await avanzar();
   });
@@ -277,7 +296,7 @@ function arbitrar() {
 }
 function fin() {
   const { pago, huella, laudo, reembolso } = datos;
-  const [titulo, texto] = huella ? [t.finLaudoT, t.finLaudo] : reembolso ? [t.finReembolsoT, datos.sinEntrega ? t.finSinEntrega : t.finReembolso] : [t.finSilencioT(num(pago.proveedor)), t.finSilencio];
+  const [titulo, texto] = huella ? [t.finLaudoT, t.finLaudo] : reembolso ? [t.finReembolsoT, datos.sinEntrega ? t.finSinEntrega : t.finReembolso] : [t.finSilencioT(num(pago.proveedor)), datos.aprobo ? t.finAprobado : t.finSilencio];
   const filas = ['proveedor', 'cliente', 'arbitro'].filter((r) => pago[r]).map((r) =>
     el('tr', {}, el('td', { textContent: t.roles[r] }), el('td', { textContent: `${num(pago[r])} XLM` })));
   escena(null, titulo, p(texto),
@@ -309,7 +328,7 @@ function pintarTodo() {
   document.documentElement.lang = idioma;
   $('#idioma').textContent = t.otro;
   for (const n of document.querySelectorAll('[data-t]')) n.textContent = t[n.dataset.t];
-  for (const k of ['reglas', 'piezas', 'limites']) $(`#${k}`).innerHTML = t[k].map((x) => `<li>${x}</li>`).join('');
+  for (const k of ['hero', 'reglas', 'piezas', 'limites']) $(`#${k}`).innerHTML = t[k].map((x) => `<li>${x}</li>`).join('');
   pintarFojas();
   pintarEvidencia();
   vista();
@@ -321,6 +340,7 @@ $('#idioma').onclick = () => {
 };
 
 pintarTodo();
+estampar($('#grabado'));
 fetch('evidencia-testnet.json').then((r) => r.json()).then((x) => { ev = x; pintarEvidencia(); }).catch(() => {});
 Promise.race([precioXlmClp().catch(() => null), pausa(8000)]).then((x) => {
   precio = x ?? null;

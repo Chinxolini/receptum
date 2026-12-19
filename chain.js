@@ -209,6 +209,9 @@ export class Caso {
   async objetar(motivo) {
     return this.enviar('objeta', 'cliente', this.arb, 'object', { client: this.dir.cliente, items_hash: await sha(motivo) });
   }
+  aprobar() {
+    return this.enviar('aprueba', 'cliente', this.arb, 'approve_early', { client: this.dir.cliente });
+  }
   revelar() {
     return this.enviar('revela', 'proveedor', this.arb, 'reveal_key', { k: this.k });
   }

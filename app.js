@@ -153,10 +153,6 @@ async function avanzar() {
       ocupadoPaso('entrega', 'proveedor'); // se recargó la página con la entrega en camino
       return seguir(() => caso.entregar());
     case 'EnRevision': {
-      const reclamar = () => intentar(() => {
-        ocupadoPaso('objeta', 'cliente');
-        return seguir(() => caso.objetar(t.motivo));
-      });
       const aprobar = () => intentar(() => {
         datos.aprobo = true;
         guardar();
@@ -164,7 +160,7 @@ async function avanzar() {
         return seguir(() => caso.aprobar());
       });
       return mostrar(() => escena('cliente', t.revisionT, reloj(s.plazo, alVencer),
-        p(t.avisoRolSimulado, 'rol'), p(t.avisoCliente(horaLocal(s.plazo)), 'caja'), p(t.revision), botones(boton(t.aprobar, aprobar), boton(t.reclamar, reclamar, false))));
+        p(t.avisoRolSimulado, 'rol'), p(t.avisoCliente(horaLocal(s.plazo)), 'caja'), p(t.revision), botones(boton(t.aprobar, aprobar)), p(t.proximo, 'suave')));
     }
     case 'LlaveRequerida':
       ocupadoPaso('revela', 'proveedor');

@@ -37,7 +37,8 @@ function escena(rol, titulo, ...resto) {
   const camino = el('ol', { className: 'camino' }, ...t.etapas.map((x, i) =>
     el('li', { textContent: x, className: i + 1 < etapa ? 'hecha' : i + 1 === etapa ? 'actual' : '' })));
   camino.children[etapa - 1]?.setAttribute('aria-current', 'step');
-  $('#escena').replaceChildren(...[camino, rol && p(t.roles[rol], 'rol'), el('h2', { className: 'titulo', textContent: titulo }), ...resto].filter(Boolean));
+  document.body.dataset.plata = etapa >= 2 ? 'contrato' : 'comprador'; // dónde va la moneda de la lámina
+  $('#escena').replaceChildren(...[camino, rol && p(t.roles[rol], 'rol quien'), el('h2', { className: 'titulo', textContent: titulo }), ...resto].filter(Boolean));
 }
 /** Tres puntos que laten mientras la red responde. */
 const espera = (texto) => el('p', { className: 'espera suave' }, texto, el('span', { className: 'puntos' }, el('i'), el('i'), el('i')));
@@ -73,7 +74,7 @@ function reloj(fin, alVencer) {
     ticker = setInterval(tic, 250);
     tic();
   });
-  return el('div', {}, r, barra);
+  return el('div', { className: 'plazo' }, r, barra);
 }
 
 // ---- expediente ----
@@ -237,8 +238,8 @@ function inicio() {
   const b = boton(t.empezar, () => crear(false));
   const b2 = boton(t.empezarSin, () => crear(true), false);
   b.disabled = b2.disabled = precio === undefined;
-  escena(null, t.inicioT, p(t.inicio),
-    el('div', { className: 'precio' }, p(t.encargo, 'rol'), p(`$${num(PESOS, 0)} CLP ≈ ${num(monto)} XLM`, 'monto'), p(tasa, 'suave')), botones(b, b2));
+  escena(null, t.inicioT,
+    el('div', { className: 'precio' }, p(t.encargo, 'rol'), p(`$${num(PESOS, 0)} CLP ≈ ${num(monto)} XLM`, 'monto')), botones(b, b2), p(t.inicio), p(tasa, 'suave'));
 }
 function crear(sinEntrega) {
   vuelta++;
@@ -258,7 +259,7 @@ function crear(sinEntrega) {
   });
 }
 function entregar() {
-  const area = el('textarea', { id: 'informe', rows: 4, value: datos.texto ?? t.informe });
+  const area = el('textarea', { id: 'informe', name: 'informe', autocomplete: 'off', rows: 4, value: datos.texto ?? t.informe });
   const b = boton(t.entregar, () => intentar(async () => {
     const texto = area.value;
     ocupadoPaso('entrega', 'proveedor');
@@ -274,7 +275,7 @@ function entregar() {
 function arbitrar() {
   const parte = datos.parte ?? 30;
   const salida = el('output', { className: 'monto', textContent: `${parte}%` });
-  const area = el('textarea', { id: 'laudo', rows: 5, value: datos.laudo ?? t.laudo(parte) });
+  const area = el('textarea', { id: 'laudo', name: 'laudo', autocomplete: 'off', rows: 5, value: datos.laudo ?? t.laudo(parte) });
   area.oninput = () => { datos.laudo = area.value; };
   const rango = el('input', { id: 'parte', type: 'range', min: 0, max: 100, step: 10 });
   rango.value = parte;
@@ -304,6 +305,7 @@ function fin() {
     huella && el('div', {}, p(t.huella, 'rol'), laudo && p(laudo, 'caja'), p(huella, 'caja suave')),
     condiciones(),
     botones(boton(t.otra, reiniciar), enlace(`${EXP}/contract/${caso.arb}`, t.contrato)));
+  document.body.dataset.plata = huella ? 'contrato' : reembolso ? 'comprador' : 'vendedor';
 }
 function reiniciar() {
   vuelta++;

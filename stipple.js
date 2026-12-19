@@ -1,6 +1,12 @@
-// Grabado en puntos. Se pinta un paisaje en grises en un lienzo oculto (cordillera, sol, bicicleta) y se vuelve a
-// dibujar solo con puntos: más juntos y más gruesos donde la figura es más oscura. En modo oscuro los puntos son la luz.
-// Sin imágenes externas; el mismo resultado en cada carga. También dibuja las cintas de ondas que separan secciones.
+// Lámina en puntos: un puente de piedra de un solo arco entre dos orillas, la del comprador y la del vendedor.
+// Se pinta primero en un lienzo oculto como mapa de densidad (cuánta tinta lleva cada zona) y después se vuelve a
+// dibujar solo con puntos, como un grabado: la sillería en hiladas rectas, las dovelas en arcos concéntricos,
+// el agua en filas onduladas y el follaje en punteado libre. De noche los puntos son la luz.
+// La moneda de cobre es un lienzo aparte que la hoja de estilos mueve según dónde está la plata.
+// Sin imágenes externas; el mismo resultado en cada carga.
+import { T } from './textos.js';
+
+const TAU = Math.PI * 2;
 
 function azar(semilla) {
   let a = semilla;
@@ -11,8 +17,8 @@ function azar(semilla) {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
 }
-const gris = (tinta) => {
-  const c = Math.round(255 * (1 - tinta));
+const gris = (d) => {
+  const c = Math.round(255 * Math.min(1, Math.max(0, d)));
   return `rgb(${c},${c},${c})`;
 };
 const suave = (a, b, x) => {
@@ -20,264 +26,382 @@ const suave = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Dónde va cada cosa según el ancho: en pantallas angostas la bicicleta ocupa más y el sol se corre a la derecha. */
-function composicion(w, h) {
-  const angosto = w < 560;
-  const R = h * (angosto ? 0.2 : 0.205);
-  return { suelo: h * 0.8, piso: h * 0.9, R, bx: angosto ? w * 0.07 + R : w * 0.06 + R, sx: w * (angosto ? 0.74 : 0.47), sy: h * 0.27, sr: h * 0.125 };
+// Densidad de puntos por zona. De día la densidad es sombra; de noche es luz de luna.
+const DIA = {
+  cielo: [0, 0.05], nube: 0, lejos: 0.34, alamo: [0.5, 0.9], pretil: 0.2, cornisa: 0.92, piedra: 0.46, vario: 0.18, hondo: 0.26,
+  junta: 0.07, dovela: [0.22, 0.32], clave: 0.1, filete: 0.95, intrados: [0.97, 0.66], ribera: [0.5, 0.92], agua: [0.12, 0.3],
+  canto: 0.95, reflejo: 0.62, brillo: 0.02, onda: 0.5,
+};
+const NOCHE = {
+  cielo: [0, 0.05], nube: 0, lejos: 0.1, alamo: [0.3, 0.1], pretil: 0.78, cornisa: 0.06, piedra: 0.46, vario: 0.2, hondo: -0.2,
+  junta: 0.16, dovela: [0.7, 0.58], clave: 0.92, filete: 0.08, intrados: [0.03, 0.14], ribera: [0.3, 0.08], agua: [0.1, 0.03],
+  canto: 0.95, reflejo: 0.5, brillo: 0.4, onda: 0.02,
+};
+
+/** Las medidas calzan con el paso de las filas de puntos, para que juntas e hiladas caigan sobre una fila entera. */
+function medidas(w, h) {
+  const paso = w < 420 ? 2.2 : 2.5;
+  const fila = (y) => Math.round(y / paso) * paso;
+  const agua = fila(h * 0.7);
+  const calzada = fila(h * 0.3);
+  const R = Math.min((agua - calzada) * 0.74, w * 0.27);
+  const dovela = Math.max(3, Math.round((R * 0.17) / paso)) * paso;
+  const d = Math.round(Math.max(40, Math.min(78, w * 0.14)));
+  return { paso, hilada: paso * 5, agua, calzada, R, dovela, fondo: R * 0.2, cx: w / 2, d, xs: [w * 0.15, w / 2, w * 0.85] };
 }
 
-/** Una fila de cerros: cada uno con una cara a la luz y otra en sombra, y nieve si es alto. */
-function cordillera(g, r, w, base, alto, paso, luz, sombra, nieve) {
-  for (let x = -paso * r(); x < w + paso; x += paso * (0.55 + 0.7 * r())) {
-    const y = base - alto * (0.5 + 0.5 * r());
-    const medio = (base - y) * (1.0 + 0.5 * r());
-    const pie = x + medio * (0.1 + 0.25 * r());
-    const filo = [[x, y]];
-    for (let i = 1; i <= 5; i++) filo.push([x + (pie - x) * (i / 5) + (i < 5 ? (r() - 0.5) * medio * 0.14 : 0), y + (base - y) * (i / 5)]);
-    const cara = (lado, tono) => {
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(lado, base);
-      for (let i = 5; i >= 0; i--) g.lineTo(filo[i][0], filo[i][1]);
-      g.closePath();
-      g.fillStyle = tono;
-      g.fill();
-    };
-    const degr = (a, b) => {
-      const d = g.createLinearGradient(0, y, 0, base);
-      d.addColorStop(0, gris(a));
-      d.addColorStop(1, gris(b));
-      return d;
-    };
-    cara(x - medio, degr(luz, luz * 0.7));
-    cara(x + medio, degr(sombra, sombra * 0.6));
-    if (nieve) {
-      // filo oscuro en la ladera iluminada: sin él la cima clara se pierde contra el cielo
-      g.beginPath();
-      g.moveTo(x - medio * 0.8, y + (base - y) * 0.8);
-      g.lineTo(x, y);
-      g.strokeStyle = gris(0.78);
-      g.lineWidth = Math.max(1.6, alto * 0.035);
-      g.stroke();
-    }
-    if (nieve) {
-      const n = (base - y) * 0.36;
-      g.beginPath();
-      g.moveTo(x, y - 1);
-      g.lineTo(x - n * 0.95, y + n * 0.8);
-      g.lineTo(x - n * 0.55, y + n * 0.62);
-      g.lineTo(x - n * 0.3, y + n);
-      g.lineTo(filo[1][0], y + n * 0.7);
-      g.lineTo(filo[2][0], filo[2][1]);
-      g.closePath();
-      g.fillStyle = gris(0.01);
-      g.fill();
-    }
+/** Puente, álamos y riberas. Se llama dos veces: derecho y volcado sobre el agua como reflejo. `m` es la máscara de lo orgánico. */
+function puente(g, m, w, h, M, C) {
+  const { paso, hilada, agua, calzada, R, dovela, fondo, cx } = M;
+  const r = azar(1780);
+  const alto = agua - calzada;
+
+  // álamos detrás del puente
+  for (const [fx, sube, ancho] of [[0.285, 0.22, 0.022], [0.335, 0.13, 0.018], [0.945, 0.25, 0.026], [0.992, 0.14, 0.022]]) {
+    const x = w * fx;
+    const cima = calzada - h * sube;
+    const a = Math.max(7, w * ancho);
+    const copa = new Path2D();
+    copa.moveTo(x, cima);
+    copa.bezierCurveTo(x + a * 0.9, cima + (calzada - cima) * 0.3, x + a * 1.25, calzada, x, calzada + hilada);
+    copa.bezierCurveTo(x - a * 1.25, calzada, x - a * 0.9, cima + (calzada - cima) * 0.3, x, cima);
+    const luz = g.createLinearGradient(x - a, 0, x + a, 0);
+    luz.addColorStop(0, gris(C.alamo[0]));
+    luz.addColorStop(1, gris(C.alamo[1]));
+    g.fillStyle = luz;
+    g.fill(copa);
+    if (m) m.fill(copa);
   }
-}
 
-/** Bicicleta de lado. `extra` engrosa los trazos: en blanco sirve de aureola para separarla del fondo. */
-function bici(g, x, y, R, tono, extra) {
-  g.strokeStyle = tono;
-  g.lineCap = g.lineJoin = 'round';
-  const L = (ancho, ...pts) => {
-    g.lineWidth = ancho * R + extra;
-    g.beginPath();
-    g.moveTo(x + pts[0] * R, y + pts[1] * R);
-    for (let i = 2; i < pts.length; i += 2) g.lineTo(x + pts[i] * R, y + pts[i + 1] * R);
-    g.stroke();
-  };
-  const O = (ancho, cx, cy, radio) => {
-    g.lineWidth = ancho * R + extra;
-    g.beginPath();
-    g.arc(x + cx * R, y + cy * R, radio * R, 0, Math.PI * 2);
-    g.stroke();
-  };
-  for (const cx of [0, 2.5]) {
-    if (!extra) {
-      g.strokeStyle = gris(0.5);
-      for (let k = 0; k < 14; k++) {
-        const a = (k / 14) * Math.PI * 2 + cx;
-        L(0.022, cx, 0, cx + Math.cos(a) * 0.86, Math.sin(a) * 0.86);
-      }
-      g.strokeStyle = tono;
-    }
-    O(0.15, cx, 0, 0.92);
-    O(0.09, cx, 0, 0.07);
+  // paño de sillería: todo el ancho menos el ojo del arco
+  const pano = new Path2D();
+  pano.rect(0, calzada, w, alto);
+  pano.moveTo(cx + R, agua);
+  pano.arc(cx, agua, R, 0, Math.PI, true);
+  pano.closePath();
+  if (m) {
+    m.fillStyle = '#000';
+    m.fillRect(0, calzada, w, alto);
+    m.fillStyle = '#fff';
   }
-  L(0.04, 0, -0.08, 1.02, -0.13);
-  L(0.04, 0, 0.08, 1.02, 0.25);
-  L(0.085, 0, 0, 0.74, -1.2);
-  L(0.085, 0, 0, 1.02, 0.06);
-  L(0.11, 1.02, 0.06, 0.74, -1.2);
-  L(0.11, 0.74, -1.2, 1.98, -1.32);
-  L(0.12, 1.02, 0.06, 2.1, -0.95);
-  L(0.14, 1.98, -1.32, 2.1, -0.95);
-  L(0.09, 2.1, -0.95, 2.24, -0.55, 2.5, 0);
-  L(0.07, 0.74, -1.2, 0.69, -1.44);
-  L(0.15, 0.47, -1.5, 0.93, -1.47);
-  L(0.07, 1.98, -1.32, 1.93, -1.58);
-  L(0.085, 1.93, -1.58, 2.2, -1.64, 2.3, -1.52);
-  O(0.07, 1.02, 0.06, 0.2);
-  L(0.07, 1.02, 0.06, 1.2, 0.4);
-  L(0.1, 1.08, 0.42, 1.34, 0.4);
-  L(0.07, 1.02, 0.06, 0.86, -0.27);
-  L(0.1, 0.74, -0.29, 0.98, -0.29);
-}
+  g.save();
+  g.clip(pano, 'evenodd');
+  for (let y = calzada + hilada, n = 0; y < agua; y += hilada, n++) {
+    const baja = ((y - calzada) / alto) * C.hondo;
+    for (let x = -hilada * 2 * r(); x < w;) {
+      const largo = hilada * (1.5 + 1.9 * r());
+      g.fillStyle = gris(C.piedra + (r() - 0.5) * C.vario + baja);
+      g.fillRect(x, y, largo, hilada);
+      g.fillStyle = gris(C.junta);
+      g.fillRect(x, y, paso * 0.95, hilada);
+      x += largo;
+    }
+    g.fillStyle = gris(C.junta);
+    g.fillRect(0, y + hilada - paso, w, paso);
+  }
+  // pretil y la sombra de su cornisa
+  g.fillStyle = gris(C.pretil);
+  g.fillRect(0, calzada, w, hilada);
+  g.fillStyle = gris(C.canto);
+  g.fillRect(0, calzada, w, paso);
+  g.fillStyle = gris(C.cornisa);
+  g.fillRect(0, calzada + hilada - paso, w, paso * 2);
+  g.restore();
 
-/** Paisaje en grises. El azul puro marca el disco del sol, que se estampa con el color del sello. */
-function paisaje(w, h) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  const r = azar(1968);
-  const { suelo, piso, R, bx, sx, sy, sr } = composicion(w, h);
-  const cielo = g.createLinearGradient(0, 0, 0, suelo);
-  cielo.addColorStop(0, gris(0));
-  cielo.addColorStop(0.28, gris(0.5));
-  cielo.addColorStop(0.5, gris(0.44));
-  cielo.addColorStop(0.8, gris(0.38));
-  cielo.addColorStop(1, gris(0.3));
-  g.fillStyle = cielo;
-  g.fillRect(0, 0, w, h);
-  // rayos y resplandor
-  g.fillStyle = 'rgba(255,255,255,.42)';
-  for (let k = 0; k < 28; k += 2) {
-    const a = (k / 28) * Math.PI * 2 + 0.11;
-    const b = ((k + 1) / 28) * Math.PI * 2 + 0.11;
+  // dovelas
+  const N = Math.max(9, Math.round((Math.PI * (R + dovela / 2)) / (hilada * 1.2)) | 1);
+  const cuna = (a0, a1, r0, r1, tono) => {
     g.beginPath();
-    g.moveTo(sx + Math.cos(a) * sr * 1.25, sy + Math.sin(a) * sr * 1.25);
-    g.lineTo(sx + Math.cos(a) * w, sy + Math.sin(a) * w);
-    g.lineTo(sx + Math.cos(b) * w, sy + Math.sin(b) * w);
-    g.lineTo(sx + Math.cos(b) * sr * 1.25, sy + Math.sin(b) * sr * 1.25);
+    g.arc(cx, agua, r1, a0, a1);
+    g.arc(cx, agua, r0, a1, a0, true);
+    g.closePath();
+    g.fillStyle = gris(tono);
     g.fill();
+  };
+  for (let i = 0; i < N; i++) {
+    const a0 = Math.PI + (i * Math.PI) / N;
+    const a1 = Math.PI + ((i + 1) * Math.PI) / N;
+    cuna(a0, a1, R, R + dovela, C.dovela[i % 2] + (r() - 0.5) * 0.08);
+    cuna(a0, a0 + (paso * 0.9) / R, R, R + dovela, C.junta);
   }
-  const halo = g.createRadialGradient(sx, sy, sr, sx, sy, sr * 2.1);
-  halo.addColorStop(0, 'rgba(255,255,255,1)');
-  halo.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = halo;
-  g.fillRect(0, 0, w, h);
+  g.lineWidth = paso;
+  g.strokeStyle = gris(C.filete);
   g.beginPath();
-  g.arc(sx, sy, sr, 0, Math.PI * 2);
-  g.fillStyle = 'rgb(0,0,255)';
-  g.fill();
-  // nubes: bancos de franjas claras
-  g.fillStyle = '#fff';
-  for (let i = 0; i < Math.round(w / 300); i++) {
-    const cx = r() * w;
-    const cy = h * (0.14 + 0.2 * r());
+  g.arc(cx, agua, R + dovela + paso / 2, Math.PI, TAU);
+  g.stroke();
+  // la clave sobresale del anillo
+  const medio = Math.PI * 1.5;
+  const ab = (Math.PI / N) * 0.72;
+  cuna(medio - ab - 0.02, medio + ab + 0.02, R - paso * 0.4, R + dovela * 1.5 + paso, C.filete);
+  cuna(medio - ab, medio + ab, R, R + dovela * 1.5, C.clave);
+
+  // intradós: la bóveda vista un poco de lado
+  g.save();
+  g.beginPath();
+  g.arc(cx, agua, R, Math.PI, TAU);
+  g.closePath();
+  g.clip();
+  const boveda = new Path2D();
+  boveda.rect(0, calzada, w, alto);
+  boveda.arc(cx - fondo, agua, R, 0, TAU);
+  const sombra = g.createLinearGradient(0, agua - R, 0, agua);
+  sombra.addColorStop(0, gris(C.intrados[0]));
+  sombra.addColorStop(1, gris(C.intrados[1]));
+  g.fillStyle = sombra;
+  g.fill(boveda, 'evenodd');
+  g.restore();
+
+  // riberas por delante, con matorral
+  const ribera = (x0, x1, y0) => {
+    const orilla = new Path2D();
+    orilla.moveTo(x0, agua);
+    orilla.lineTo(x0, y0);
+    orilla.bezierCurveTo(x0 + (x1 - x0) * 0.55, y0 - alto * 0.04, x0 + (x1 - x0) * 0.7, agua - alto * 0.3, x1, agua);
+    orilla.closePath();
+    for (let k = 0; k < 5; k++) {
+      const t = 0.12 + 0.16 * k;
+      const bx = x0 + (x1 - x0) * t;
+      const by = y0 + (agua - y0) * t * t * 0.9;
+      orilla.moveTo(bx + alto * 0.1, by);
+      orilla.ellipse(bx, by, alto * (0.07 + 0.05 * r()), alto * (0.05 + 0.04 * r()), 0, 0, TAU);
+    }
+    const tierra = g.createLinearGradient(0, y0 - alto * 0.1, 0, agua);
+    tierra.addColorStop(0, gris(C.ribera[0]));
+    tierra.addColorStop(1, gris(C.ribera[1]));
+    g.fillStyle = tierra;
+    g.fill(orilla);
+    if (m) m.fill(orilla);
+  };
+  ribera(0, w * 0.2, calzada + alto * 0.42);
+  ribera(w, w * 0.82, calzada + alto * 0.55);
+}
+
+function pintar(w, h, M, C) {
+  const lienzo = (fondo) => {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = fondo;
+    g.fillRect(0, 0, w, h);
+    return g;
+  };
+  const g = lienzo('#000');
+  const m = lienzo('#000');
+  m.fillStyle = '#fff';
+  const { agua, calzada, R, cx } = M;
+  const r = azar(26);
+
+  const cielo = g.createLinearGradient(0, h * 0.04, 0, agua);
+  cielo.addColorStop(0, gris(C.cielo[0]));
+  cielo.addColorStop(1, gris(C.cielo[1]));
+  g.fillStyle = cielo;
+  g.fillRect(0, 0, w, agua);
+  // nubes: bancos de franjas en blanco
+  g.fillStyle = gris(C.nube);
+  for (let i = 0; i < 3; i++) {
+    const nx = w * (0.2 + 0.3 * i + 0.1 * r());
+    const ny = calzada * (0.3 + 0.45 * r());
     for (let k = 0; k < 3; k++) {
       g.beginPath();
-      g.ellipse(cx + (r() - 0.5) * h * 0.3, cy + k * h * 0.035, h * (0.22 + 0.3 * r()), h * 0.016, 0, 0, Math.PI * 2);
+      g.ellipse(nx + (r() - 0.5) * w * 0.08, ny + k * M.paso * 2, w * (0.07 + 0.08 * r()), M.paso * 1.1, 0, 0, TAU);
       g.fill();
     }
   }
-  // en pantallas angostas la ladera iluminada lleva algo de trama: quedan pocas cimas y en blanco se pierden
-  cordillera(g, r, w, suelo, h * 0.42, h * 0.36, w < 560 ? 0.2 : 0.1, 0.82, true);
-  cordillera(g, r, w, suelo, h * 0.13, h * 0.2, 0.55, 0.97, false);
-  // llano
-  const llano = g.createLinearGradient(0, suelo, 0, h);
-  llano.addColorStop(0, gris(0.8));
-  llano.addColorStop(0.22, gris(0.3));
-  llano.addColorStop(1, gris(0.5));
-  g.fillStyle = llano;
-  g.fillRect(0, suelo, w, h - suelo);
-  g.fillStyle = 'rgba(255,255,255,.75)';
-  for (let i = 0; i < w / 30; i++) g.fillRect(r() * w, suelo + (h - suelo) * (0.15 + 0.8 * r()), h * (0.1 + 0.5 * r()), Math.max(1.5, h * 0.008));
-  // sombra y bicicleta
-  g.fillStyle = gris(0.8);
+  // la otra orilla, lejos, vista por el ojo del puente
+  g.fillStyle = gris(C.lejos);
+  for (let x = cx - R; x < cx + R; x += M.paso * 3) {
+    g.beginPath();
+    g.ellipse(x, agua, M.paso * (2.5 + 2 * r()), M.paso * (1.2 + 2.6 * r()), 0, 0, TAU);
+    g.fill();
+  }
+
+  puente(g, m, w, h, M, C);
+
+  // agua: el cielo, el puente volcado y las ondas que lo rompen
+  const espejo = g.createLinearGradient(0, agua, 0, h);
+  espejo.addColorStop(0, gris(C.agua[0]));
+  espejo.addColorStop(1, gris(C.agua[1]));
+  g.fillStyle = espejo;
+  g.fillRect(0, agua, w, h - agua);
+  g.save();
   g.beginPath();
-  g.ellipse(bx + 1.35 * R, piso + R * 0.03, R * 2.2, R * 0.09, 0, 0, Math.PI * 2);
-  g.fill();
-  const by = piso - R;
-  bici(g, bx, by, R, '#fff', R * 0.2);
-  bici(g, bx, by, R, gris(1), 0);
-  return g.getImageData(0, 0, w, h).data;
+  g.rect(0, agua, w, h - agua);
+  g.clip();
+  g.translate(0, agua);
+  g.scale(1, -0.82);
+  g.translate(0, -agua);
+  g.globalAlpha = C.reflejo;
+  puente(g, null, w, h, M, C);
+  g.restore();
+  for (let i = 0; i < w * 0.5; i++) {
+    const y = agua + (h - agua) * r() ** 0.8;
+    const largo = w * (0.02 + 0.09 * r());
+    g.fillStyle = gris(r() < 0.72 ? C.brillo : C.onda);
+    g.fillRect(r() * w - largo / 2, Math.round(y / M.paso) * M.paso, largo, M.paso);
+  }
+  return { tono: g.getImageData(0, 0, w, h).data, masa: m.getImageData(0, 0, w, h).data };
 }
 
 function grabar(lienzo) {
   const w = Math.round(lienzo.clientWidth);
   const h = Math.round(lienzo.clientHeight);
-  if (!w || !h) return;
+  if (!w || !h) return null;
   const t0 = performance.now();
+  const noche = matchMedia('(prefers-color-scheme: dark)').matches;
+  const M = medidas(w, h);
+  const { paso, agua, calzada, R, dovela, fondo, cx } = M;
+  const { tono, masa } = pintar(w, h, M, noche ? NOCHE : DIA);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const estilo = getComputedStyle(lienzo);
-  const oscuro = matchMedia('(prefers-color-scheme: dark)').matches;
-  const px = paisaje(w, h);
   lienzo.width = w * dpr;
   lienzo.height = h * dpr;
   const g = lienzo.getContext('2d');
   g.scale(dpr, dpr);
   const r = azar(7);
-  const celda = w < 560 ? 1.6 : 1.9;
-  const tinta = new Path2D();
-  const sello = new Path2D();
-  const TAU = Math.PI * 2;
-  for (let j = 0; j * celda < h; j++) {
-    for (let i = 0; i * celda < w; i++) {
-      const x = Math.min(w - 1, (i + r()) * celda);
-      const y = Math.min(h - 1, (j + r()) * celda);
-      const k = ((y | 0) * w + (x | 0)) * 4;
-      const sol = px[k + 2] - px[k] > 120;
-      const luz = px[k] / 255;
-      let d = sol ? 0.92 : oscuro ? luz ** 1.7 * 0.8 : (1 - luz) ** 0.8;
-      // se deshace hacia los bordes, como una viñeta de billete
-      d *= suave(0, w * 0.05, x) * suave(0, w * 0.05, w - x) * (1 - suave(h * 0.9, h, y)) * (oscuro ? suave(0, h * 0.25, y) : 1);
-      // umbral mitad ordenado, mitad azar: los puntos se reparten parejo sin verse como grilla
-      const u = 0.5 * ((i * 0.7548776662 + j * 0.5698402909) % 1) + 0.5 * r();
-      if (u >= d) continue;
-      const radio = (0.36 + 0.68 * d) * (celda / 1.9);
-      const ruta = sol ? sello : tinta;
-      ruta.moveTo(x + radio, y);
-      ruta.arc(x, y, radio, 0, TAU);
+  const ruta = new Path2D();
+  const punto = (x, y, radio) => {
+    ruta.moveTo(x + radio, y);
+    ruta.arc(x, y, radio, 0, TAU);
+  };
+  const en = (x, y) => (Math.min(h - 1, Math.max(0, y | 0)) * w + Math.min(w - 1, Math.max(0, x | 0))) * 4;
+  // se deshace hacia los bordes, como una viñeta
+  const borde = (x, y) => suave(0, w * 0.035, x) * suave(0, w * 0.035, w - x) * (1 - suave(h * 0.86, h, y));
+  const enArco = (x, y) => {
+    if (y >= agua) return false;
+    const d = Math.hypot(x - cx, y - agua);
+    if (d > R + dovela) return false;
+    return d >= R || Math.hypot(x - cx + fondo, y - agua) > R;
+  };
+  const s = paso * 0.94;
+  const rmax = paso * 0.53;
+  const marcar = (x, y) => {
+    const d = (tono[en(x, y)] / 255) * borde(x, y);
+    if (d >= 0.045) punto(x, y, rmax * Math.sqrt(d));
+  };
+
+  // hiladas rectas; bajo el agua, onduladas
+  for (let k = 0; (k + 0.5) * paso < h; k++) {
+    const y0 = (k + 0.5) * paso;
+    const mojado = y0 > agua;
+    for (let x0 = (k % 2 ? s : s / 2); x0 < w; x0 += s) {
+      const x = x0 + (r() - 0.5) * 0.5;
+      let y = y0 + (r() - 0.5) * 0.4;
+      if (mojado) y = Math.max(agua + 0.5, y + Math.sin(x * 0.075 + k * 1.9) * 1.1);
+      else if (masa[en(x, y)] > 128 || enArco(x, y)) continue;
+      marcar(x, y);
     }
   }
-  g.fillStyle = estilo.color;
-  g.fill(tinta);
-  g.fillStyle = estilo.getPropertyValue('--sello').trim() || estilo.color;
-  g.fill(sello);
+  // dovelas e intradós, en arcos concéntricos
+  for (let radio = R + dovela - paso / 2, n = 0; radio > R - fondo; radio -= paso, n++) {
+    const da = s / radio;
+    for (let a = Math.PI + (n % 2 ? da : da / 2); a < TAU; a += da) {
+      const x = cx + Math.cos(a) * radio;
+      const y = agua + Math.sin(a) * radio;
+      if (radio < R && Math.hypot(x - cx + fondo, y - agua) <= R) continue;
+      marcar(x, y);
+    }
+  }
+  // follaje y tierra, en punteado libre
+  const c = paso * 0.88;
+  for (let j = 0; j * c < agua; j++) {
+    for (let i = 0; i * c < w; i++) {
+      if (masa[en((i + 0.5) * c, (j + 0.5) * c)] < 128) continue;
+      const x = (i + r()) * c;
+      const y = (j + r()) * c;
+      const d = (tono[en(x, y)] / 255) * borde(x, y);
+      if (r() < d) punto(x, y, c * (0.36 + 0.26 * d));
+    }
+  }
+  // de noche, estrellas
+  if (noche) {
+    for (let n = 0; n < w * 0.14; n++) {
+      const x = r() * w;
+      const y = r() * calzada * 0.92;
+      const radio = 0.35 + 0.75 * r() ** 3;
+      if (masa[en(x, y)] < 128) punto(x, y, radio * borde(x, y));
+    }
+  }
+  g.fillStyle = getComputedStyle(lienzo).color;
+  g.fill(ruta);
   lienzo.dataset.ms = Math.round(performance.now() - t0);
+  return M;
 }
 
-/** Cinta de ondas entrelazadas hechas de puntos, como el fondo de seguridad de un billete. */
-function ondear(lienzo) {
-  const w = Math.round(lienzo.clientWidth);
-  const h = Math.round(lienzo.clientHeight);
-  if (!w || !h) return;
+/** Moneda de cobre: grafila de puntos y estrella facetada, como los pesos antiguos. */
+function acunar(lienzo, d) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  lienzo.width = w * dpr;
-  lienzo.height = h * dpr;
+  lienzo.width = lienzo.height = d * dpr;
   const g = lienzo.getContext('2d');
   g.scale(dpr, dpr);
-  g.fillStyle = getComputedStyle(lienzo).color;
-  const ruta = new Path2D();
-  for (let k = 0; k < 6; k++) {
-    for (let x = 2; x < w - 2; x += 3.2) {
-      const borde = suave(0, w * 0.18, x) * suave(0, w * 0.18, w - x);
-      const y = h / 2 + Math.sin(x / 46 + (k * Math.PI) / 3) * Math.cos(x / 173 + k) * (h / 2 - 3);
-      const radio = (0.35 + 0.75 * Math.abs(Math.cos(x / 92 + k * 0.5))) * borde;
-      if (radio < 0.2) continue;
-      ruta.moveTo(x + radio, y);
-      ruta.arc(x, y, radio, 0, Math.PI * 2);
-    }
+  const e = getComputedStyle(lienzo);
+  const cobre = e.getPropertyValue('--cobre').trim();
+  const claro = e.getPropertyValue('--moneda-luz').trim();
+  const oscuro = e.getPropertyValue('--moneda-sombra').trim();
+  const R = d / 2;
+  g.translate(R, R);
+  g.fillStyle = cobre;
+  g.beginPath();
+  g.arc(0, 0, R - 0.5, 0, TAU);
+  g.fill();
+  g.strokeStyle = oscuro;
+  g.lineWidth = Math.max(1, d * 0.03);
+  g.beginPath();
+  g.arc(0, 0, R * 0.9, 0, TAU);
+  g.stroke();
+  g.fillStyle = claro;
+  const n = Math.round((TAU * R * 0.74) / Math.max(3.4, d * 0.075));
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU;
+    g.beginPath();
+    g.arc(Math.cos(a) * R * 0.74, Math.sin(a) * R * 0.74, Math.max(0.8, d * 0.02), 0, TAU);
+    g.fill();
   }
-  g.fill(ruta);
+  for (let i = 0; i < 10; i++) {
+    const a0 = -Math.PI / 2 + (i * Math.PI) / 5;
+    const a1 = a0 + Math.PI / 5;
+    const r0 = i % 2 ? R * 0.21 : R * 0.55;
+    const r1 = i % 2 ? R * 0.55 : R * 0.21;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(Math.cos(a0) * r0, Math.sin(a0) * r0);
+    g.lineTo(Math.cos(a1) * r1, Math.sin(a1) * r1);
+    g.closePath();
+    g.fillStyle = i % 2 ? oscuro : claro;
+    g.fill();
+  }
 }
 
 export function estampar(lienzo) {
+  if (!lienzo) return;
+  const lamina = lienzo.parentElement;
+  const moneda = lamina.querySelector('.moneda');
   const todo = () => {
-    if (lienzo) grabar(lienzo);
-    document.querySelectorAll('canvas.onda').forEach(ondear);
+    const M = grabar(lienzo);
+    if (!M) return;
+    const { d, xs, calzada } = M;
+    acunar(moneda, d);
+    const s = lamina.style;
+    s.setProperty('--d', `${d}px`);
+    s.setProperty('--y', `${calzada - d + 1}px`);
+    xs.forEach((x, i) => {
+      s.setProperty(`--x${i}`, `${x - d / 2}px`);
+      s.setProperty(`--g${i}`, `${((x - xs[0]) / (d / 2)).toFixed(3)}rad`);
+    });
+    lamina.classList.add('lista');
   };
+  const rotular = () => {
+    const roles = (T[document.documentElement.lang] ?? T.es).roles;
+    for (const n of lamina.querySelectorAll('[data-rol]')) n.textContent = roles[n.dataset.rol];
+  };
+  rotular();
+  new MutationObserver(rotular).observe(document.documentElement, { attributeFilter: ['lang'] });
   // después del primer pintado, para no retrasar el texto
   requestAnimationFrame(() => setTimeout(todo));
-  let ancho = document.documentElement.clientWidth;
+  let ancho = lienzo.clientWidth;
   let turno = 0;
   addEventListener('resize', () => {
-    if (document.documentElement.clientWidth === ancho) return;
-    ancho = document.documentElement.clientWidth;
+    if (lienzo.clientWidth === ancho) return;
+    ancho = lienzo.clientWidth;
     cancelAnimationFrame(turno);
     turno = requestAnimationFrame(todo);
   });
